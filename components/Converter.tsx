@@ -1,4 +1,4 @@
-import React, { useState, useRef, useCallback, useEffect } from 'react';
+import React, { useState, useRef, useCallback, useEffect, useMemo, memo } from 'react';
 import { toPunycode, toUnicode } from '../services/punycodeService';
 import { Translations } from '../services/i18n';
 
@@ -8,7 +8,15 @@ interface ConverterProps {
   t: Translations;
 }
 
-export const Converter: React.FC<ConverterProps> = ({ t }) => {
+// rendering-hoist-jsx: 정적 스타일 클래스 추출
+const MODE_BUTTON_BASE = 'inline-flex items-center justify-center whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2';
+const MODE_BUTTON_ACTIVE = `${MODE_BUTTON_BASE} bg-background text-foreground shadow-md`;
+const MODE_BUTTON_INACTIVE = `${MODE_BUTTON_BASE} hover:text-foreground`;
+
+const ICON_BUTTON_CLASS = 'p-1.5 rounded-md text-muted-foreground hover:bg-accent hover:text-foreground transition-colors';
+
+// rerender-memo: 메모이제이션으로 불필요한 리렌더링 방지
+export const Converter = memo<ConverterProps>(({ t }) => {
   const [mode, setMode] = useState<ConversionMode>('text-to-punycode');
   const [input, setInput] = useState('');
   const [output, setOutput] = useState('');
@@ -18,13 +26,17 @@ export const Converter: React.FC<ConverterProps> = ({ t }) => {
   const copyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const convertTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  // js-cache-function-results: isError 메모이제이션
+  const isError = useMemo(() => output.startsWith('Error'), [output]);
+
   // 실시간 변환 (debounced)
   useEffect(() => {
     if (convertTimeoutRef.current) {
       clearTimeout(convertTimeoutRef.current);
     }
 
-    if (!input.trim()) {
+    const trimmedInput = input.trim();
+    if (!trimmedInput) {
       setOutput('');
       setIsConverting(false);
       return;
@@ -84,7 +96,10 @@ export const Converter: React.FC<ConverterProps> = ({ t }) => {
     }
   }, [mode, output]);
 
-  const isError = output.startsWith('Error');
+  // rerender-derived-state: 파생 상태를 렌더 시점에 계산
+  const inputLabel = mode === 'text-to-punycode' ? t.unicodeInput : t.punycodeInput;
+  const outputLabel = mode === 'text-to-punycode' ? t.punycodeOutput : t.unicodeOutput;
+  const placeholder = mode === 'text-to-punycode' ? t.placeholder.textToPunycode : t.placeholder.punycodeToText;
 
   return (
     <div className="w-full animate-fade-in">
@@ -93,22 +108,14 @@ export const Converter: React.FC<ConverterProps> = ({ t }) => {
         <div className="inline-flex items-center rounded-full bg-muted p-1 text-muted-foreground">
           <button
             onClick={() => switchMode('text-to-punycode')}
-            className={`inline-flex items-center justify-center whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
-              mode === 'text-to-punycode'
-                ? 'bg-background text-foreground shadow-md'
-                : 'hover:text-foreground'
-            }`}
+            className={mode === 'text-to-punycode' ? MODE_BUTTON_ACTIVE : MODE_BUTTON_INACTIVE}
           >
             <span className="material-symbols-outlined text-[18px] mr-2">language</span>
             {t.textToPunycode}
           </button>
           <button
             onClick={() => switchMode('punycode-to-text')}
-            className={`inline-flex items-center justify-center whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
-              mode === 'punycode-to-text'
-                ? 'bg-background text-foreground shadow-md'
-                : 'hover:text-foreground'
-            }`}
+            className={mode === 'punycode-to-text' ? MODE_BUTTON_ACTIVE : MODE_BUTTON_INACTIVE}
           >
             <span className="material-symbols-outlined text-[18px] mr-2">code</span>
             {t.punycodeToText}
@@ -124,20 +131,20 @@ export const Converter: React.FC<ConverterProps> = ({ t }) => {
             <div className="flex justify-between items-center">
               <label htmlFor="converter-input" className="text-sm font-medium text-muted-foreground flex items-center gap-2">
                 <span className="material-symbols-outlined text-[16px]">edit</span>
-                {mode === 'text-to-punycode' ? t.unicodeInput : t.punycodeInput}
+                {inputLabel}
               </label>
               <div className="flex items-center gap-1">
                 <button
                   onClick={handlePaste}
                   aria-label="Paste from clipboard"
-                  className="p-1.5 rounded-md text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
+                  className={ICON_BUTTON_CLASS}
                 >
                   <span className="material-symbols-outlined text-[16px]">content_paste</span>
                 </button>
                 <button
                   onClick={handleClear}
                   aria-label={t.clear}
-                  className="p-1.5 rounded-md text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
+                  className={ICON_BUTTON_CLASS}
                 >
                   <span className="material-symbols-outlined text-[16px]">backspace</span>
                 </button>
@@ -149,7 +156,7 @@ export const Converter: React.FC<ConverterProps> = ({ t }) => {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               className="w-full min-h-[160px] rounded-lg border-0 bg-muted/50 px-4 py-3 text-sm shadow-inner placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-primary/30 resize-none font-mono transition-all"
-              placeholder={mode === 'text-to-punycode' ? t.placeholder.textToPunycode : t.placeholder.punycodeToText}
+              placeholder={placeholder}
             />
           </div>
 
@@ -167,7 +174,7 @@ export const Converter: React.FC<ConverterProps> = ({ t }) => {
                     <span className={`material-symbols-outlined text-[16px] ${isError ? 'text-destructive' : ''}`}>
                       {isError ? 'error' : 'output'}
                     </span>
-                    {mode === 'text-to-punycode' ? t.punycodeOutput : t.unicodeOutput}
+                    {outputLabel}
                   </>
                 )}
               </label>
@@ -217,4 +224,6 @@ export const Converter: React.FC<ConverterProps> = ({ t }) => {
       </div>
     </div>
   );
-};
+});
+
+Converter.displayName = 'Converter';
