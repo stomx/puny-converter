@@ -46,7 +46,6 @@ function App() {
             <div className="flex items-center rounded-full bg-muted p-0.5">
               <button
                 onClick={() => switchLocale('ko')}
-                aria-label="한국어로 변경"
                 className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all duration-200 ${
                   locale === 'ko'
                     ? 'bg-background text-foreground shadow-sm'
@@ -57,7 +56,6 @@ function App() {
               </button>
               <button
                 onClick={() => switchLocale('en')}
-                aria-label="Switch to English"
                 className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all duration-200 ${
                   locale === 'en'
                     ? 'bg-background text-foreground shadow-sm'
@@ -120,7 +118,7 @@ function App() {
                     href="https://stomx.net/posts/punycode"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
+                    className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-primary/10 text-primary dark:text-[hsl(220_70%_65%)] hover:bg-primary/20 transition-colors"
                   >
                     {t.learnMore}
                     <span className="material-symbols-outlined text-[14px]">arrow_outward</span>

@@ -184,7 +184,7 @@ export const Converter = memo<ConverterProps>(({ t }) => {
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-all duration-200 ${
                     copied
                       ? 'bg-success/20 text-success'
-                      : 'bg-primary/10 text-primary hover:bg-primary/20'
+                      : 'bg-primary/10 text-primary dark:text-[hsl(220_70%_65%)] hover:bg-primary/20'
                   }`}
                 >
                   <span className={`material-symbols-outlined text-[14px] ${copied ? 'filled' : ''}`}>
@@ -200,7 +200,7 @@ export const Converter = memo<ConverterProps>(({ t }) => {
               aria-labelledby="output-label"
               className={`min-h-[160px] w-full rounded-lg bg-background/80 px-4 py-3 text-sm font-mono break-all select-all cursor-text transition-all ${
                 !output
-                  ? 'text-muted-foreground/40 flex items-center'
+                  ? 'text-muted-foreground flex items-center'
                   : isError
                     ? 'text-destructive'
                     : 'text-foreground'
