@@ -1,20 +1,11 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# Punycode Converter
 
-# Run and deploy your AI Studio app
+유니코드 도메인(IDN)과 ASCII 퓨니코드를 서로 변환하는 웹 도구입니다. https://puny.stomx.net
 
-This contains everything you need to run your app locally.
+## 로컬 실행
 
-View your app in AI Studio: https://ai.studio/apps/drive/12an8C3X4APOlwWYa-jH8CNdMq2jjACXE
+**필요:** Node.js
 
-## Run Locally
-
-**Prerequisites:**  Node.js
-
-
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+1. 의존성 설치: `npm ci`
+2. 개발 서버: `npm run dev`
+3. 빌드: `npm run build`

@@ -1,5 +1,0 @@
-{
-  "name": "Punycode Converter",
-  "description": "A seamless tool to translate between international domain names (IDN) and ASCII Punycode strings with a modern dark-mode UI.",
-  "requestFramePermissions": []
-}
