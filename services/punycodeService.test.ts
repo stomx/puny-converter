@@ -41,3 +41,19 @@ test('퓨니코드 → 유니코드: 잘못된 퓨니코드는 오류', () => {
     assert.ok(toUnicode(input).startsWith('Error'), input);
   }
 });
+
+test('FQDN 끝 점 하나는 양방향 모두 보존', () => {
+  assert.equal(toPunycode('example.com.'), 'example.com.');
+  assert.equal(toPunycode('한국.com.'), 'xn--3e0b707e.com.');
+  assert.equal(toPunycode('한국。com。'), 'xn--3e0b707e.com.');
+  assert.equal(toUnicode('example.com.'), 'example.com.');
+  assert.equal(toUnicode('xn--3e0b707e.com.'), '한국.com.');
+  assert.equal(toUnicode('XN--3E0B707E.COM.'), '한국.com.');
+});
+
+test('연속 끝 점·점만 있는 입력은 오류', () => {
+  for (const input of ['example.com..', '한국.com..', '.', '..']) {
+    assert.ok(toPunycode(input).startsWith('Error'), input);
+    assert.ok(toUnicode(input).startsWith('Error'), input);
+  }
+});
