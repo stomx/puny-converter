@@ -15,8 +15,10 @@
     "tr46": "7.0.0"
   },
   "devDependencies": {
+    "@tailwindcss/forms": "0.5.10",
     "@types/node": "25.0.10",
     "@vitejs/plugin-react": "5.1.2",
+    "tailwindcss": "3.4.17",
     "typescript": "5.9.3",
     "vite": "7.3.1"
   }
