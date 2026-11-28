@@ -2,12 +2,9 @@ import React, { useState, useCallback } from 'react';
 import { Converter } from './components/Converter';
 import { translations, Locale, Translations } from './services/i18n';
 
-const getInitialTheme = (): boolean => {
-  if (typeof window !== 'undefined') {
-    window.document.documentElement.classList.remove('dark');
-  }
-  return false;
-};
+// 초기 테마는 index.html의 인라인 스크립트가 저장값·시스템 설정으로 정한다
+const getInitialTheme = (): boolean =>
+  typeof window !== 'undefined' && window.document.documentElement.classList.contains('dark');
 
 function App() {
   const [isDarkMode, setIsDarkMode] = useState(getInitialTheme);
@@ -19,6 +16,11 @@ function App() {
     setIsDarkMode((prev) => {
       const next = !prev;
       window.document.documentElement.classList.toggle('dark', next);
+      try {
+        localStorage.setItem('theme', next ? 'dark' : 'light');
+      } catch {
+        // 저장할 수 없는 환경이면 이번 방문에만 적용
+      }
       return next;
     });
   }, []);
